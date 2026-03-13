@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up | Mini AI LinkedIn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/auth.js" defer></script>
+</head>
+<body class="bg-[#f3f2ef] min-h-screen flex flex-col items-center">
+
+  <header class="p-6 w-full max-w-4xl text-center md:text-left">
+    <a href="index.html" class="inline-flex items-center space-x-2">
+      <div class="bg-blue-600 text-white px-2 py-1 rounded font-bold text-2xl tracking-tighter">in</div>
+      <span class="text-2xl font-bold text-gray-800">Mini AI</span>
+    </a>
+  </header>
+
+  <main class="flex-grow flex flex-col items-center w-full p-4">
+    <h1 class="text-3xl md:text-4xl font-normal text-center mb-6">Make the most of your professional life</h1>
+    
+    <div class="glass-card shadow-lg rounded-xl p-8 max-w-sm w-full bg-white">
+      <form id="register-form" class="space-y-4">
+        <div id="register-error" class="hidden text-red-500 text-sm mb-4"></div>
+        
+        <div>
+          <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+          <input type="text" id="name" required class="mt-1 block w-full px-3 py-2 border border-black rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+        </div>
+
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700">Email or phone number</label>
+          <input type="email" id="email" required class="mt-1 block w-full px-3 py-2 border border-black rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+        </div>
+        
+        <div>
+          <label for="password" class="block text-sm font-medium text-gray-700">Password (6 or more characters)</label>
+          <input type="password" id="password" required minlength="6" class="mt-1 block w-full px-3 py-2 border border-black rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+        </div>
+
+        <p class="text-xs text-gray-500 text-center mt-4">
+          By clicking Agree & Join, you agree to the LinkedIn User Agreement, Privacy Policy, and Cookie Policy.
+        </p>
+
+        <button type="submit" id="register-btn" class="w-full mt-4 bg-blue-600 text-white font-semibold py-3 px-4 rounded-full hover:bg-blue-700 transition duration-200 flex justify-center items-center">
+          <span>Agree & Join</span>
+          <div id="register-loader" class="loader hidden ml-2 border-white border-t-blue-200"></div>
+        </button>
+      </form>
+
+      <div class="mt-6 text-center">
+        <p class="text-sm text-gray-600">Already on LinkedIn? 
+          <a href="login.html" class="font-semibold text-blue-600 hover:text-blue-800 hover:underline">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

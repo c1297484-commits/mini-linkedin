@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic Dashboard | Mini AI LinkedIn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+        .success { border-left: 4px solid #10b981; }
+        .failure { border-left: 4px solid #ef4444; }
+    </style>
+</head>
+<body class="bg-[#0a66c2] min-h-screen text-white font-sans flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full glass p-8 rounded-2xl shadow-2xl">
+        <h1 class="text-3xl font-bold mb-6 text-center">System Diagnostics</h1>
+        
+        <div class="space-y-4">
+            <!-- Backend Check -->
+            <div id="backend-card" class="bg-white/10 p-4 rounded-xl flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold">Backend Server (Port 5000)</h3>
+                    <p id="backend-status" class="text-sm opacity-70">Checking...</p>
+                </div>
+                <div id="backend-indicator" class="w-4 h-4 rounded-full bg-gray-500"></div>
+            </div>
+
+            <!-- Database Check -->
+            <div id="db-card" class="bg-white/10 p-4 rounded-xl flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold">MongoDB Connection</h3>
+                    <p id="db-status" class="text-sm opacity-70">Checking...</p>
+                </div>
+                <div id="db-indicator" class="w-4 h-4 rounded-full bg-gray-500"></div>
+            </div>
+
+            <!-- Firebase Check -->
+            <div id="firebase-card" class="bg-white/10 p-4 rounded-xl flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold">Firebase Auth Service</h3>
+                    <p id="firebase-status" class="text-sm opacity-70">Checking...</p>
+                </div>
+                <div id="firebase-indicator" class="w-4 h-4 rounded-full bg-gray-500"></div>
+            </div>
+        </div>
+
+        <div id="instructions" class="mt-8 p-4 bg-black/20 rounded-xl hidden">
+            <h4 class="font-bold mb-2">Required Actions:</h4>
+            <ul id="action-list" class="text-sm space-y-2 list-disc pl-4"></ul>
+        </div>
+
+        <div class="mt-8 flex justify-center">
+            <button onclick="runDiagnostics()" class="px-6 py-2 bg-white text-[#0a66c2] rounded-full font-bold hover:bg-opacity-90 transition">
+                Re-Run Diagnostics
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyACkicXzUrh1o4HgCb9mh6sqdGLAuhp8Zo",
+            authDomain: "minilinkedin-91209.firebaseapp.com",
+            projectId: "minilinkedin-91209",
+            storageBucket: "minilinkedin-91209.firebasestorage.app",
+            messagingSenderId: "130260269420",
+            appId: "1:130260269420:web:4a0b6fb494b7ba68521b49"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        async function updateCard(id, status, isSuccess, actions = []) {
+            const card = document.getElementById(`${id}-card`);
+            const text = document.getElementById(`${id}-status`);
+            const indicator = document.getElementById(`${id}-indicator`);
+            
+            text.innerText = status;
+            indicator.className = `w-4 h-4 rounded-full ${isSuccess ? 'bg-green-500 shadow-[0_0_10px_#10b981]' : 'bg-red-500 shadow-[0_0_10px_#ef4444]'}`;
+            
+            if (!isSuccess && actions.length > 0) {
+                document.getElementById('instructions').classList.remove('hidden');
+                const list = document.getElementById('action-list');
+                actions.forEach(a => {
+                    const li = document.createElement('li');
+                    li.innerText = a;
+                    list.appendChild(li);
+                });
+            }
+        }
+
+        async function runDiagnostics() {
+            document.getElementById('action-list').innerHTML = '';
+            document.getElementById('instructions').classList.add('hidden');
+
+            // 1. Backend Test
+            try {
+                const res = await fetch('http://localhost:5000/health');
+                if (res.ok) {
+                    await updateCard('backend', 'Running correctly', true);
+                } else {
+                    throw new Error('Server responded with error');
+                }
+            } catch (e) {
+                await updateCard('backend', 'Cannot connect to port 5000', false, ['Ensure "node backend/server.js" is running in your terminal.']);
+            }
+
+            // 2. DB Test
+            try {
+                const res = await fetch('http://localhost:5000/db-status');
+                const data = await res.json();
+                if (data.connected) {
+                    await updateCard('db', 'Connected to MongoDB Atlas', true);
+                } else {
+                    await updateCard('db', `Auth failed (${data.state})`, false, ['Correct the credentials in your .env file.', 'Ensure your IP is whitelisted in MongoDB Atlas.']);
+                }
+            } catch (e) {
+                await updateCard('db', 'Backend unavailable', false);
+            }
+
+            // 3. Firebase Test
+            try {
+                // We try a sign in with fake credentials to see the error code
+                await signInWithEmailAndPassword(auth, 'diag@test.com', 'invalid');
+            } catch (e) {
+                console.log("Firebase Diag Error:", e.code);
+                if (e.code === 'auth/invalid-credential' || e.code === 'auth/user-not-found') {
+                    // This is actually "good" because it means the provider IS responding
+                    await updateCard('firebase', 'Service Active (Email provider confirmed)', true);
+                } else if (e.code === 'auth/configuration-not-found' || e.code === 'auth/operation-not-allowed' || e.code.includes('bad-request')) {
+                    await updateCard('firebase', e.code, false, ['Go to Firebase Console -> Authentication -> Sign-in method.', 'ENABLE "Email/Password" provider.']);
+                } else {
+                    await updateCard('firebase', `Error: ${e.code}`, false, ['Check your network or Firebase API keys.']);
+                }
+            }
+        }
+
+        window.runDiagnostics = runDiagnostics;
+        document.addEventListener('DOMContentLoaded', runDiagnostics);
+    </script>
+</body>
+</html>
